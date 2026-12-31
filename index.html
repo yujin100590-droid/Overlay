@@ -7,11 +7,18 @@ body{font-family:system-ui,Roboto,Arial,sans-serif;background:#12131f;color:#fff
 body.ov{background:transparent;overflow:hidden;height:100vh}
 #wrap{position:relative;width:100%;overflow:hidden}
 body.ov #wrap{position:fixed;bottom:0;left:0}
-#bar{position:absolute;left:0;top:0;width:1120px;height:120px;transform-origin:0 0;display:flex;gap:10px;padding:12px;
+#bar{position:absolute;left:0;top:0;width:1340px;height:130px;transform-origin:0 0;display:flex;gap:10px;padding:12px;border-top:4px solid #7c5cff;border-bottom:4px solid #7c5cff;
  background:linear-gradient(90deg,#15162b,#1d1b3a,#15162b)}
 .box{border:3px solid currentColor;border-radius:12px;padding:4px 16px;background:#0d0e1dcc;display:flex;flex-direction:column;justify-content:center;min-width:130px;flex:1 0 auto}
 .box small{font-size:20px;font-weight:800;letter-spacing:1px}
 .box b{font-size:40px;line-height:1.15;white-space:nowrap}
+.cta{width:270px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;font-weight:900;text-align:center}
+.cta span{border-radius:10px;font-size:28px;line-height:42px;letter-spacing:1px}
+.like{background:#1877f2;animation:pop 1.6s ease-in-out infinite}
+.sub{background:#e62117;animation:pop 1.6s ease-in-out .8s infinite}
+.like i{display:inline-block;font-style:normal;animation:wave 1.6s ease-in-out infinite}
+@keyframes pop{0%,50%,100%{transform:scale(1)}25%{transform:scale(1.07)}}
+@keyframes wave{0%,50%,100%{transform:rotate(0)}15%{transform:rotate(-25deg)}35%{transform:rotate(15deg)}}
 .win{color:#3ddc84}.lose{color:#ff4d5e}.rank{color:#ffcf4a;width:440px}.mmr{color:#fff}.wr{color:#45b8ff}
 .rank div{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #oStars{font-size:32px;white-space:nowrap}
@@ -33,6 +40,7 @@ button{padding:14px;border:0;border-radius:8px;font-size:16px;font-weight:700;ba
  <div class="box rank"><small>RANK</small><div><b id="oRank"></b><span id="oStars"></span></div></div>
  <div class="box mmr"><small>MMR</small><b id="oMmr"></b></div>
  <div class="box wr"><small>WR</small><b id="oWr"></b></div>
+ <div class="cta"><span class="like"><i>👍</i> LIKE</span><span class="sub">SUBSCRIBE</span></div>
 </div></div>
 <div id="panel">
  <h1>Edit Overlay</h1>
@@ -60,12 +68,12 @@ let s={...def};
 if(isOv){keys.forEach(k=>{if(q.has(k))s[k]=q.get(k)})}
 else{try{Object.assign(s,JSON.parse(store.get('ovState')||'{}'))}catch(e){}}
 
-function fit(){const k=$('wrap').parentNode.clientWidth/1120;$('bar').style.transform='scale('+k+')';$('wrap').style.height=120*k+'px'}
+function fit(){const k=$('wrap').parentNode.clientWidth/1340;$('bar').style.transform='scale('+k+')';$('wrap').style.height=130*k+'px'}
 function draw(){
  const w=+s.w||0,l=+s.l||0,n=Math.max(0,Math.floor(+s.stars||0));
  $('oW').textContent=w;$('oL').textContent=l;$('oRank').textContent=s.rank;
  $('oStars').textContent=n>5?'★ x'+n:'★'.repeat(n);
- $('oMmr').textContent=s.mmr;$('oWr').textContent=(w+l?Math.round(w*100/(w+l)):0)+'%';
+ $('oMmr').textContent=s.mmr;fit();$('oWr').textContent=(w+l?Math.round(w*100/(w+l)):0)+'%';
 }
 addEventListener('resize',fit);
 
@@ -93,5 +101,5 @@ if(isOv){
  $('reset').onclick=()=>{$('w').value=0;$('l').value=0;send()};
  $('copy').onclick=()=>{$('link').select();(navigator.clipboard?navigator.clipboard.writeText($('link').value):Promise.reject()).then(()=>$('msg').textContent='Nakopya na ✔').catch(()=>$('msg').textContent='Pindutin nang matagal ang link para kopyahin.')};
 }
-draw();fit();
+draw();
 </script></body></html>
