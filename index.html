@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stream Overlay</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -89,13 +89,13 @@ if(isOv){
  const fill=()=>keys.forEach(k=>$(k).value=s[k]);
  const save=()=>{keys.forEach(k=>s[k]=$(k).value);store.set('ovState',JSON.stringify(s));$('link').value=link();draw()};
  const send=()=>{save();$('msg').textContent='Sinesend...';
-  const t=Date.now();let ws,tab,done=false;
-  const end=m=>{if(done)return;done=true;clearTimeout(timer);$('msg').textContent=m;if(ws)ws.close();if(tab)tab.close()};
-  const timer=setTimeout(()=>end('Na-send. Tingnan ang PRISM. (v4)'),8000);
+  const t=Date.now();let ws,done=false;
+  const end=m=>{if(done)return;done=true;clearTimeout(timer);$('msg').textContent=m;if(ws)ws.close();};
+  const timer=setTimeout(()=>end('Na-send. Tingnan ang PRISM. (v5)'),8000);
   try{ws=new WebSocket(api.replace('https','wss')+'/ws?since=1m');
-   ws.onmessage=e=>{try{if(JSON.parse(JSON.parse(e.data).message).t===t)end('Na-update na ✔ (v4)')}catch(x){}}}catch(x){}
-  tab=window.open(api+'/publish?message='+encodeURIComponent(JSON.stringify({...s,t})),'ovsend');
-  if(!tab)end('Na-block ang bagong tab. I-allow ang pop-ups para sa site na ito. (v4)')};
+   ws.onmessage=e=>{try{if(JSON.parse(JSON.parse(e.data).message).t===t)end('Na-update na ✔ (v5)')}catch(x){}}}catch(x){}
+  fetch(api+'/publish?message='+encodeURIComponent(JSON.stringify({...s,t})),{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'})
+  .catch(e=>end('Hindi na-send ('+e.message+'). v5'))};
  fill();save();
  keys.forEach(k=>$(k).addEventListener('input',save));
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;$(k).value=(+$(k).value||0)+1;send()});
