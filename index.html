@@ -91,9 +91,9 @@ if(isOv){
  const fill=()=>keys.forEach(k=>$(k).value=s[k]);
  const save=()=>{keys.forEach(k=>s[k]=$(k).value);store.set('ovState',JSON.stringify(s));$('link').value=link();draw()};
  const send=()=>{save();$('msg').textContent='Sinesend...';
-  fetch(api,{method:'POST',body:JSON.stringify({...s,t:Date.now()})})
-  .then(r=>{if(!r.ok)throw 0;$('msg').textContent='Na-update na ✔'})
-  .catch(()=>$('msg').textContent='Hindi na-send. Check ang internet at subukan ulit.')};
+  fetch(api+'/publish?message='+encodeURIComponent(JSON.stringify({...s,t:Date.now()})),{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error('code '+r.status);$('msg').textContent='Na-update na ✔'})
+  .catch(e=>$('msg').textContent='Hindi na-send ('+e.message+'). v2')};
  fill();save();
  keys.forEach(k=>$(k).addEventListener('input',save));
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;$(k).value=(+$(k).value||0)+1;send()});
