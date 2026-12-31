@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stream Overlay</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -63,7 +63,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 let id=q.get('id')||store.get('ovId');
 if(!id){id='ov-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')}
 if(!isOv)store.set('ovId',id);
-const api='https://ntfy.sh/'+id;
+const api='https://overlay-af73d-default-rtdb.asia-southeast1.firebasedatabase.app/overlay/'+id+'.json';
 let s={...def};
 if(isOv){keys.forEach(k=>{if(q.has(k))s[k]=q.get(k)})}
 else{try{Object.assign(s,JSON.parse(store.get('ovState')||'{}'))}catch(e){}}
@@ -79,23 +79,18 @@ addEventListener('resize',fit);
 
 if(isOv){
  document.body.classList.add('ov');
- let last=0;
- const apply=m=>{try{const d=JSON.parse(m.message);if(d.t>last){last=d.t;keys.forEach(k=>{if(k in d)s[k]=d[k]});draw()}}catch(e){}};
- const listen=()=>{const ws=new WebSocket(api.replace('https','wss')+'/ws?since=12h');
-  ws.onmessage=e=>apply(JSON.parse(e.data));ws.onclose=()=>setTimeout(listen,3000)};
- listen();
+ const es=new EventSource(api);
+ es.addEventListener('put',e=>{const d=JSON.parse(e.data).data;if(d){keys.forEach(k=>{if(k in d)s[k]=d[k]});draw()}});
 }else{
  const link=()=>{const p=new URLSearchParams({view:1,id});keys.forEach(k=>p.set(k,s[k]));return location.href.split('?')[0]+'?'+p};
  const fill=()=>keys.forEach(k=>$(k).value=s[k]);
  const save=()=>{keys.forEach(k=>s[k]=$(k).value);store.set('ovState',JSON.stringify(s));$('link').value=link();draw()};
- const send=()=>{save();$('msg').textContent='Sinesend...';
-  const t=Date.now();let ws,done=false;
-  const end=m=>{if(done)return;done=true;clearTimeout(timer);$('msg').textContent=m;if(ws)ws.close();};
-  const timer=setTimeout(()=>end('Na-send. Tingnan ang PRISM. (v5)'),8000);
-  try{ws=new WebSocket(api.replace('https','wss')+'/ws?since=1m');
-   ws.onmessage=e=>{try{if(JSON.parse(JSON.parse(e.data).message).t===t)end('Na-update na ✔ (v5)')}catch(x){}}}catch(x){}
-  fetch(api+'/publish?message='+encodeURIComponent(JSON.stringify({...s,t})),{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'})
-  .catch(e=>end('Hindi na-send ('+e.message+'). v5'))};
+ let n=0;
+ const send=()=>{save();const my=++n;$('msg').textContent='Sinesend...';
+  const say=m=>{if(my===n)$('msg').textContent=m};
+  fetch(api,{method:'PUT',body:JSON.stringify(s)})
+  .then(r=>{if(!r.ok)throw new Error(r.status===401?'i-check ang Rules sa Firebase':'code '+r.status);say('Na-update na ✔ (v6)')})
+  .catch(e=>say('Hindi na-send ('+e.message+'). v6'))};
  fill();save();
  keys.forEach(k=>$(k).addEventListener('input',save));
  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;$(k).value=(+$(k).value||0)+1;send()});
